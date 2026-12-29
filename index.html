@@ -3,76 +3,90 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>charities.stream — UK Charity Register Change Stream</title>
+    <title>Charities Stream</title>
     <meta
       name="description"
-      content="A planned event stream and API built from daily diffs of the UK Charity Commission bulk data files."
+      content="A planned change-event stream and API built from daily diffs of the UK Charity Commission bulk data files."
     />
+    <meta name="theme-color" content="#e9c069" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=optional"
+      rel="stylesheet"
+    />
+
     <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #fafafa;
-        --card: #ffffff;
-        --text: #141414;
-        --muted: #595959;
-        --border: #e5e5e5;
-        --accent: #0f766e;
-        --accent-soft: #ccfbf1;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0c0d0f;
-          --card: #141619;
-          --text: #f3f4f6;
-          --muted: #9ca3af;
-          --border: #262930;
-          --accent: #2dd4bf;
-          --accent-soft: rgba(45, 212, 191, 0.12);
-        }
-      }
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-        background: var(--bg);
-        color: var(--text);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #242424;
+        background-color: rgba(224, 244, 244, 0.13);
         line-height: 1.6;
-        -webkit-font-smoothing: antialiased;
       }
-      main {
-        max-width: 680px;
+      main.page {
+        max-width: 52rem;
         margin: 0 auto;
-        padding: 4rem 1.5rem 5rem;
+        padding: 2.5rem 1.5rem 4rem;
       }
-      .badge {
-        display: inline-block;
-        font-size: 0.78rem;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: var(--accent);
-        background: var(--accent-soft);
-        padding: 0.25rem 0.65rem;
-        border-radius: 999px;
-        margin-bottom: 1rem;
+      header {
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #e0e0e0;
+        margin-bottom: 2rem;
       }
-      h1 {
-        font-size: clamp(2rem, 5vw, 2.75rem);
-        line-height: 1.15;
-        margin: 0 0 1rem;
-        letter-spacing: -0.02em;
+      h1.title {
+        font-size: clamp(1.75rem, 4vw, 2.25rem);
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 0 0 0.75rem;
+        letter-spacing: -0.015em;
+      }
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        align-items: center;
+        font-size: 0.92rem;
+      }
+      .status-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.8rem;
+        background-color: rgba(233, 192, 105, 0.35);
+        border: 1px solid #e9c069;
+        color: #242424;
+        border-radius: 3px;
+        padding: 2px 7px;
+      }
+      code {
+        font-family: "JetBrains Mono", monospace;
+        background-color: rgba(44, 137, 137, 0.13);
+        border-radius: 3px;
+        padding: 2px 5px;
+        line-height: 1.5;
+        font-size: 0.88em;
+      }
+      a {
+        color: #427baa;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
       }
       .lead {
-        font-size: 1.125rem;
-        color: var(--muted);
-        margin: 0 0 2.5rem;
+        font-size: 1.05rem;
+        color: #444;
+        margin: 0 0 1.25rem;
       }
       h2 {
-        font-size: 1.15rem;
-        margin: 2.25rem 0 0.75rem;
-        letter-spacing: -0.01em;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 2rem 0 0.75rem;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid #e0e0e0;
       }
       p {
         margin: 0 0 1rem;
@@ -80,37 +94,50 @@
       ol.steps {
         list-style: none;
         padding: 0;
-        margin: 1rem 0 2rem;
-        display: grid;
-        gap: 0.85rem;
+        margin: 0.5rem 0 2rem;
+        border: 1px solid #e0e0e0;
+        border-radius: 3px;
+        background: #ffffff;
       }
       ol.steps li {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 1rem 1.15rem;
+        padding: 0.9rem 1rem;
+        border-bottom: 1px solid #e0e0e0;
+      }
+      ol.steps li:last-child {
+        border-bottom: none;
       }
       ol.steps strong {
         display: block;
+        font-weight: 600;
         margin-bottom: 0.2rem;
       }
-      ol.steps span {
-        color: var(--muted);
+      ol.steps .step-num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.85em;
+        background-color: rgba(44, 137, 137, 0.13);
+        border-radius: 2px;
+        padding: 1px 5px;
+        margin-right: 0.4rem;
+      }
+      ol.steps span.desc {
+        color: #555;
+        font-size: 0.94rem;
+      }
+      .notice {
+        background: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-left: 3px solid #427baa;
+        border-radius: 2px;
+        padding: 0.85rem 1rem;
+        margin: 1.25rem 0 0;
         font-size: 0.95rem;
       }
-      a {
-        color: var(--accent);
-        text-decoration: none;
-      }
-      a:hover {
-        text-decoration: underline;
-      }
       footer {
-        margin-top: 3.5rem;
-        padding-top: 1.5rem;
-        border-top: 1px solid var(--border);
+        margin-top: 3rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid #e0e0e0;
         font-size: 0.9rem;
-        color: var(--muted);
+        color: #555;
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem 1.25rem;
@@ -118,9 +145,17 @@
     </style>
   </head>
   <body>
-    <main>
-      <div class="badge">Concept · Coming soon</div>
-      <h1>charities.stream</h1>
+    <main class="page">
+      <header>
+        <h1 class="title">charities.stream</h1>
+        <div class="badges">
+          <span class="status-tag">concept</span>
+          <code><a href="https://github.com/mrbrianevans/charities-stream" target="_blank">View source code</a></code>
+          <a href="https://companiescatalogue.co.uk/charity">Charity Register Data</a>
+          <a href="https://companies.stream/">companies.stream</a>
+        </div>
+      </header>
+
       <p class="lead">
         A planned change-event stream and API for the UK Charity Commission register, inspired by
         <a href="https://companies.stream/">companies.stream</a>.
@@ -129,33 +164,33 @@
       <h2>The idea</h2>
       <p>
         The Charity Commission publishes daily bulk extracts of the UK charity register, but there
-        is no simple real-time event feed showing what changed from one day to the next.
-        <strong>charities.stream</strong> will turn those daily snapshots into a clean stream of
-        structured change events and an API you can build on.
+        is no simple event feed showing what changed from one day to the next.
+        <code>charities.stream</code> will turn those daily snapshots into a stream of structured
+        change events and an API you can build on.
       </p>
-      <p>
-        Need the full charity register today? Pipeline-ready Parquet, JSON Lines, and CSV downloads
-        are already available via
+      <div class="notice">
+        Need the full charity register today? Pipeline-ready Parquet, zstd-compressed JSON Lines,
+        and CSV downloads are already available via
         <a href="https://companiescatalogue.co.uk/charity">Companies Catalogue Charity Register Data</a>.
-      </p>
+      </div>
 
       <h2>How it will work</h2>
       <ol class="steps">
         <li>
-          <strong>1. Fetch daily bulk extracts</strong>
-          <span>Download each day's Charity Commission bulk data files as they are published.</span>
+          <strong><span class="step-num">01</span>Fetch daily bulk extracts</strong>
+          <span class="desc">Download each day's Charity Commission bulk data files as they are published.</span>
         </li>
         <li>
-          <strong>2. Diff against the previous snapshot</strong>
-          <span>Compare the new files with the prior day to identify newly registered charities, updated records, and removals.</span>
+          <strong><span class="step-num">02</span>Diff against the previous snapshot</strong>
+          <span class="desc">Compare the new files with the prior day to detect newly registered charities, updated records, and removals.</span>
         </li>
         <li>
-          <strong>3. Stream events throughout the day</strong>
-          <span>Distribute the detected changes as structured events across the day so downstream consumers can watch register activity continuously.</span>
+          <strong><span class="step-num">03</span>Stream events throughout the day</strong>
+          <span class="desc">Distribute the detected changes as structured events across the day so downstream consumers can watch register activity continuously.</span>
         </li>
         <li>
-          <strong>4. Query via API</strong>
-          <span>Optionally offer an HTTP API for looking up charity records and recent change events directly.</span>
+          <strong><span class="step-num">04</span>Query via API</strong>
+          <span class="desc">Optionally offer an HTTP API for looking up charity records and recent change events directly.</span>
         </li>
       </ol>
 
